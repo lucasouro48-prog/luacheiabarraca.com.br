@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caldos | Lua Cheia</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  background:#0f172a;
+  color:#fff;
+}
+
+/* HEADER */
+header{
+  background:#020617;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.topo{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 20px;
+}
+
+.topo h1{
+  font-size:22px;
+  color:#facc15;
+}
+
+.menu-btn{
+  font-size:26px;
+  cursor:pointer;
+}
+
+/* MENU */
+nav{
+  display:none;
+  flex-direction:column;
+  background:#020617;
+}
+
+nav a{
+  padding:12px 20px;
+  color:#fff;
+  text-decoration:none;
+  border-top:1px solid #1e293b;
+}
+
+/* MAIN */
+main{
+  padding:20px;
+  max-width:1100px;
+  margin:auto;
+}
+
+h2{
+  margin:20px 0;
+  font-size:24px;
+  color:#38bdf8;
+  border-left:4px solid #38bdf8;
+  padding-left:10px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+  gap:15px;
+}
+
+/* CARD */
+.card{
+  background:#020617;
+  border:1px solid #1e293b;
+  border-radius:14px;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.controles{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.controles button{
+  background:#facc15;
+  border:none;
+  padding:6px 10px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* COMANDA */
+.comanda{
+  margin-top:30px;
+  background:#020617;
+  border:1px solid #1e293b;
+  border-radius:14px;
+  padding:20px;
+}
+
+.comanda h3{
+  color:#facc15;
+  margin-bottom:10px;
+}
+
+.comanda ul{
+  list-style:none;
+  margin-bottom:10px;
+}
+
+.total{
+  font-size:18px;
+  font-weight:bold;
+  color:#38bdf8;
+}
+
+/* RESPONSIVO */
+@media(min-width:768px){
+  nav{
+    display:flex !important;
+    flex-direction:row;
+    justify-content:center;
+  }
+  .menu-btn{
+    display:none;
+  }
+}
+</style>
+
+<script>
+function addCarrinho(nome, preco){
+  let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+
+  const itemExistente = carrinho.find(item => item.nome === nome);
+
+  if(itemExistente){
+    itemExistente.qtd += 1;
+  } else {
+    carrinho.push({
+      nome: nome,
+      preco: preco,
+      qtd: 1
+    });
+  }
+
+  localStorage.setItem("carrinho", JSON.stringify(carrinho));
+
+  alert("✅ Item adicionado ao carrinho");
+}
+</script>
+
+</head>
+
+<body>
+
+<header>
+  <div class="topo">
+    <h1>🌙 Lua Cheia</h1>
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+  </div>
+
+  <nav id="menu">
+    <a href="index.html">Início</a>
+    <a href="refeicoes.html">Refeições</a>
+    <a href="petiscos.html">Petiscos</a>
+    <a href="saladas.html">Saladas</a>
+    <a href="bebidas.html">Bebidas</a>
+    <a href="porcoes.html">Porções</a>
+  </nav>
+</header>
+
+<main>
+
+<h2>🍲 Caldos</h2>
+
+<div class="grid">
+
+  <div class="card"><span>Caldo de Sururu</span><div class="controles">
+    <button onclick="alterarQtd('Caldo de Sururu',30,-1)">−</button>
+    <button onclick="alterarQtd('Caldo de Sururu',30,1)">+</button>
+  </div></div>
+
+  <div class="card"><span>Caldo de Camarão</span><div class="controles">
+    <button onclick="alterarQtd('Caldo de Camarão',35,-1)">−</button>
+    <button onclick="alterarQtd('Caldo de Camarão',35,1)">+</button>
+  </div></div>
+
+  <div class="card"><span>Caldo de Ostras</span><div class="controles">
+    <button onclick="alterarQtd('Caldo de Ostras',35,-1)">−</button>
+    <button onclick="alterarQtd('Caldo de Ostras',35,1)">+</button>
+  </div></div>
+
+  <div class="card"><span>Caldo de Polvo</span><div class="controles">
+    <button onclick="alterarQtd('Caldo de Polvo',40,-1)">−</button>
+    <button onclick="alterarQtd('Caldo de Polvo',40,1)">+</button>
+  </div></div>
+
+  <div class="card"><span>Caldo Misto</span><div class="controles">
+    <button onclick="alterarQtd('Caldo Misto',50,-1)">−</button>
+    <button onclick="alterarQtd('Caldo Misto',50,1)">+</button>
+  </div></div>
+
+  <div class="card"><span>Caldo de Peixe</span><div class="controles">
+    <button onclick="alterarQtd('Caldo de Peixe',30,-1)">−</button>
+    <button onclick="alterarQtd('Caldo de Peixe',30,1)">+</button>
+  </div></div>
+
+</div>
+
+<div class="comanda">
+  <h3>🧾 Comanda</h3>
+  <ul id="lista-comanda"></ul>
+  <div class="total">Total: R$ <span id="total">0.00</span></div>
+</div>
+
+</main>
+
+</body>
+</html>

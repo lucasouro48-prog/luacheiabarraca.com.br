@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrinho | Lua Cheia</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  background:#0f172a;
+  color:#fff;
+}
+
+header{
+  background:#020617;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.topo{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 20px;
+}
+
+.topo h1{
+  font-size:22px;
+  color:#facc15;
+}
+
+.menu-btn{
+  font-size:26px;
+  cursor:pointer;
+}
+
+nav{
+  display:none;
+  flex-direction:column;
+  background:#020617;
+}
+
+nav a{
+  padding:12px 20px;
+  color:#fff;
+  text-decoration:none;
+  border-top:1px solid #1e293b;
+}
+
+nav a:hover{
+  background:#1e293b;
+}
+
+main{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+h2{
+  margin:20px 0 10px;
+  color:#38bdf8;
+}
+
+#lista{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.card{
+  background:#020617;
+  border:1px solid #1e293b;
+  border-radius:12px;
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.card button{
+  background:#facc15;
+  border:none;
+  padding:6px 12px;
+  border-radius:20px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.card button:hover{
+  background:#eab308;
+}
+
+.total{
+  margin-top:15px;
+  font-size:20px;
+  font-weight:bold;
+  background:#020617;
+  border:1px solid #1e293b;
+  padding:12px;
+  border-radius:12px;
+  text-align:center;
+  color:#facc15;
+}
+
+input, textarea{
+  width:100%;
+  padding:12px;
+  margin:8px 0 15px;
+  border-radius:10px;
+  border:1px solid #1e293b;
+  background:#020617;
+  color:#fff;
+}
+
+textarea{ resize:none; }
+
+.btn-limpar{
+  background:#64748b;
+  color:#fff;
+  padding:12px;
+  border:none;
+  border-radius:25px;
+  width:100%;
+  margin:15px 0;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.btn-finalizar{
+  background:#22c55e;
+  color:#022c22;
+  padding:15px;
+  border:none;
+  border-radius:30px;
+  width:100%;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+@media(min-width:768px){
+  nav{
+    display:flex !important;
+    flex-direction:row;
+    justify-content:center;
+  }
+  nav a{ border:none; }
+  .menu-btn{ display:none; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="topo">
+    <h1>🌙 Lua Cheia</h1>
+    <div class="menu-btn" onclick="toggleMenu()">☰</div>
+  </div>
+
+  <nav id="menu">
+    <a href="index.html">Início</a>
+    <a href="refeicoes.html">Refeições</a>
+    <a href="petiscos.html">Petiscos</a>
+    <a href="bebidas.html">Bebidas</a>
+  </nav>
+</header>
+
+<main>
+
+<h2>📋 Itens selecionados</h2>
+<div id="lista"></div>
+<p id="total" class="total"></p>
+
+<button class="btn-limpar" onclick="limparCarrinho()">🗑️ Limpar Carrinho</button>
+
+<h2>👤 Cliente / Mesa</h2>
+<input id="cliente" placeholder="Ex: Mesa 3 ou João">
+
+<h2>🧭 Guia</h2>
+<input id="guia" placeholder="Nome do guia">
+
+<h2>📝 Observações</h2>
+<textarea id="obs" rows="4"></textarea>
+
+<button class="btn-finalizar" onclick="finalizarPedido()">📲 Finalizar no WhatsApp</button>
+
+</main>
+
+<script>
+/* MENU */
+function toggleMenu(){
+  const menu = document.getElementById("menu");
+  menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+}
+
+/* CARRINHO */
+let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+
+/* RENDERIZAR */
+function carregarCarrinho(){
+  carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+  const lista = document.getElementById("lista");
+  const totalEl = document.getElementById("total");
+
+  lista.innerHTML = "";
+  let total = 0;
+
+  if(carrinho.length === 0){
+    lista.innerHTML = "<p>🛒 Carrinho vazio</p>";
+    totalEl.innerText = "";
+    return;
+  }
+
+  carrinho.forEach((item, index)=>{
+    const subtotal = item.preco * item.qtd;
+    total += subtotal;
+
+    lista.innerHTML += `
+      <div class="card">
+        <span>
+          ${item.nome}<br>
+          <small>R$ ${item.preco.toFixed(2)} x ${item.qtd}</small>
+        </span>
+        <div>
+          <button onclick="alterarQtd(${index}, -1)">−</button>
+          <button onclick="alterarQtd(${index}, 1)">+</button>
+          <button onclick="removerItem(${index})">🗑️</button>
+        </div>
+      </div>
+    `;
+  });
+
+  totalEl.innerText = `💰 Total: R$ ${total.toFixed(2)}`;
+}
+
+/* CONTROLES */
+function alterarQtd(index, valor){
+  carrinho[index].qtd += valor;
+  if(carrinho[index].qtd <= 0){
+    carrinho.splice(index,1);
+  }
+  localStorage.setItem("carrinho", JSON.stringify(carrinho));
+  carregarCarrinho();
+}
+
+function removerItem(index){
+  carrinho.splice(index,1);
+  localStorage.setItem("carrinho", JSON.stringify(carrinho));
+  carregarCarrinho();
+}
+
+function limparCarrinho(){
+  if(confirm("Deseja limpar o carrinho?")){
+    carrinho = [];
+    localStorage.removeItem("carrinho");
+    carregarCarrinho();
+  }
+}
+
+/* FINALIZAR */
+function finalizarPedido(){
+  if(carrinho.length === 0){
+    alert("Carrinho vazio!");
+    return;
+  }
+
+  const cliente = document.getElementById("cliente").value || "Não informado";
+  const guia = document.getElementById("guia").value || "Não informado";
+  const obs = document.getElementById("obs").value || "";
+
+  let msg = `🌙 *PEDIDO - LUA CHEIA*\n\n`;
+  msg += `👤 Cliente/Mesa: ${cliente}\n`;
+  msg += `🧭 Guia: ${guia}\n\n📋 *Itens:*\n`;
+
+  let total = 0;
+  carrinho.forEach(i=>{
+    const sub = i.preco * i.qtd;
+    total += sub;
+    msg += `• ${i.qtd}x ${i.nome} - R$ ${sub.toFixed(2)}\n`;
+  });
+
+  msg += `\n💰 *Total: R$ ${total.toFixed(2)}*`;
+  if(obs) msg += `\n\n📝 Obs: ${obs}`;
+
+  const url = `https://wa.me/5584999999999?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank");
+}
+
+document.addEventListener("DOMContentLoaded", carregarCarrinho);
+</script>
+
+</body>
+</html>
